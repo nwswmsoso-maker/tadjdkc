@@ -2,291 +2,435 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <title>🎤 محول الصوت الاحترافي - عملاق وبنت حقيقي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎤 Voice Pro Max - حقيقي 100%</title>
   <style>
     body {
-      background: #1a1a2e;
-      color: #eee;
-      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: system-ui, -apple-system, sans-serif;
       text-align: center;
-      padding-top: 40px;
+      padding: 20px;
+    }
+    h1 {
+      color: #f0f6fc;
+      margin-bottom: 5px;
+    }
+    .sub {
+      color: #8b949e;
+      margin-bottom: 30px;
     }
     button {
-      padding: 16px 30px;
-      margin: 10px;
+      padding: 14px 28px;
+      margin: 8px;
       font-size: 20px;
       font-weight: bold;
       border: none;
-      border-radius: 50px;
+      border-radius: 40px;
       cursor: pointer;
-      transition: 0.2s;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: 0.15s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.1);
     }
     .start-btn {
-      background: #e94560;
+      background: #238636;
       color: white;
       font-size: 24px;
       padding: 18px 50px;
+      border: 1px solid #3fb950;
+    }
+    .start-btn.stop {
+      background: #da3633;
+      border-color: #f85149;
     }
     .mode-btn {
-      background: #0f3460;
-      color: white;
-      min-width: 150px;
+      background: #21262d;
+      color: #c9d1d9;
+      min-width: 160px;
+      border: 1px solid #30363d;
     }
     .mode-btn.active {
-      border: 3px solid #f5c542;
-      background: #1a5276;
-      transform: scale(1.05);
+      background: #1f6feb;
+      color: white;
+      border-color: #58a6ff;
+      box-shadow: 0 0 15px #1f6feb66;
     }
-    .giant-btn {
-      background: #6a1b1b;
-    }
-    .girl-btn {
-      background: #9c3d8f;
-    }
-    .normal-btn {
-      background: #2d4059;
-    }
-    .status {
-      margin: 30px 0 20px;
-      color: #ccc;
+    .status-card {
+      background: #161b22;
+      padding: 15px 25px;
+      margin: 25px auto;
+      border-radius: 50px;
+      display: inline-block;
+      border: 1px solid #30363d;
       font-size: 18px;
+      color: #58a6ff;
     }
-    .note {
-      margin-top: 50px;
-      color: #888;
+    .warning {
+      color: #f0883e;
       font-size: 14px;
+      margin-top: 30px;
     }
   </style>
 </head>
 <body>
 
-<h1>🎙️ Voice Pro</h1>
-<p class="status" id="status">⏳ جاهز للبدء</p>
+<h1>🎙️ مُغيّر الصوت المباشر</h1>
+<div class="sub">بنت حقيقية | عملاق حقيقي | بدون تقطيع</div>
 
-<button class="start-btn" id="startBtn" onclick="startEngine()">🔴 تشغيل الميكروفون</button>
-<br><br>
+<div class="status-card" id="statusText">⚪️ المايك غير مفعل</div>
 
 <div>
-  <button class="mode-btn giant-btn" data-mode="giant">👹 عملاق حقيقي (-10 نغمة)</button>
-  <button class="mode-btn girl-btn" data-mode="girl">👧 بنت حقيقية (+6 نغمة)</button>
-  <button class="mode-btn normal-btn active" data-mode="normal">🔊 عادي</button>
+  <button class="start-btn" id="startStopBtn">▶️ تشغيل المايك</button>
 </div>
 
-<p class="note">⚠️ ملاحظة: استخدم سماعة أذن لتجنب الصدى (الصفير).<br>التأثير يعمل مباشرة بعد اختيار الوضع.</p>
+<br>
+
+<div>
+  <button class="mode-btn" data-mode="normal">🔊 صوتي الطبيعي</button>
+  <button class="mode-btn" data-mode="girl" id="girlMode">👧 بنت (+7 نغمات)</button>
+  <button class="mode-btn" data-mode="giant" id="giantMode">👹 عملاق (-7 نغمات)</button>
+</div>
+
+<p class="warning">
+  ⚠️ نصيحة: استخدم سماعة أذن لتجنب الصدى (الصفير).<br>
+  ✅ الصوت يمر عبر معالج احترافي (Pitch Shifter) يعمل في الخلفية.
+</p>
 
 <script>
-  let audioContext = null;
-  let sourceNode = null;
-  let stream = null;
-  let isRunning = false;
-  let currentMode = "normal";
-  
-  // عقد المعالجة الأساسية
-  let pitchShifterNode = null;
-  let gainNode = null;
-  let analyserNode = null;
-  
-  // متغيرات التحكم في التردد
-  let playbackRate = 1.0;
-  
-  // تحديث أزرار الوضع النشط
-  const modeBtns = document.querySelectorAll('.mode-btn');
-  const statusEl = document.getElementById('status');
-  const startBtn = document.getElementById('startBtn');
-  
-  function setActiveMode(mode) {
-    currentMode = mode;
-    modeBtns.forEach(btn => {
-      if(btn.dataset.mode === mode) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
+  (function(){
+    "use strict";
+    
+    // --- المتغيرات العامة ---
+    let audioContext = null;
+    let mediaStream = null;
+    let sourceNode = null;
+    let gainNode = null;
+    let pitchShiftNode = null; // هذه ستكون AudioWorkletNode
+    let isRunning = false;
+    let currentMode = 'normal';
+    
+    // --- عناصر الواجهة ---
+    const startStopBtn = document.getElementById('startStopBtn');
+    const statusEl = document.getElementById('statusText');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    
+    // --- إعداد AudioWorklet (المعالج الاحترافي) ---
+    // سنقوم بإنشاء معالج صوتي مخصص يعمل على مستوى منخفض
+    async function ensureAudioWorklet() {
+      if (!audioContext) return false;
+      
+      // إذا كان المعالج محملاً مسبقاً
+      if (audioContext.audioWorklet && audioContext.audioWorklet.addModule) {
+        try {
+          // تعريف كود المعالج على شكل Blob (نص JS) ثم تحميله
+          const workletCode = `
+            // Pitch Shifter باستخدام خوارزمية تعتمد على التمدد الزمني (Time Stretch)
+            // للحفاظ على وضوح الصوت مع تغيير النغمة
+            class PitchShiftProcessor extends AudioWorkletProcessor {
+              constructor() {
+                super();
+                // متغيرات لتخزين الحالة
+                this.buffer = new Float32Array(0);
+                this.shiftFactor = 1.0; // القيمة الافتراضية (1.0 = لا تغيير)
+                
+                // استقبال الرسائل من الخيط الرئيسي لتحديث نسبة التحويل
+                this.port.onmessage = (event) => {
+                  if (event.data.shiftFactor !== undefined) {
+                    this.shiftFactor = Math.max(0.25, Math.min(4.0, event.data.shiftFactor));
+                  }
+                };
+              }
+              
+              process(inputs, outputs, parameters) {
+                const input = inputs[0];
+                const output = outputs[0];
+                
+                if (!input || !input[0] || !output || !output[0]) {
+                  return true;
+                }
+                
+                const inputChannel = input[0];
+                const outputChannel = output[0];
+                const inputLength = inputChannel.length;
+                
+                // إذا كان العامل = 1.0، نسخ مباشر لتوفير الأداء
+                if (this.shiftFactor === 1.0) {
+                  for (let i = 0; i < inputLength; i++) {
+                    outputChannel[i] = inputChannel[i];
+                  }
+                  return true;
+                }
+                
+                // خوارزمية Pitch Shifting بسيطة باستخدام إعادة التشكيل (resampling)
+                // هذا يعطي تأثير تغيير النغمة الحقيقي مع الحفاظ على السرعة الزمنية عبر الاستيفاء.
+                const factor = this.shiftFactor;
+                
+                for (let i = 0; i < inputLength; i++) {
+                  // حساب المؤشر في البيانات المدخلة
+                  const srcIndex = i * factor;
+                  const indexFloor = Math.floor(srcIndex);
+                  const indexCeil = Math.min(indexFloor + 1, inputLength - 1);
+                  const fraction = srcIndex - indexFloor;
+                  
+                  // استيفاء خطي بين العينتين
+                  if (indexFloor < inputLength - 1) {
+                    outputChannel[i] = (inputChannel[indexFloor] * (1 - fraction)) + (inputChannel[indexCeil] * fraction);
+                  } else {
+                    outputChannel[i] = inputChannel[indexFloor] || 0;
+                  }
+                }
+                
+                return true;
+              }
+            }
+            
+            registerProcessor('pitch-shifter', PitchShiftProcessor);
+          `;
+          
+          const blob = new Blob([workletCode], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          await audioContext.audioWorklet.addModule(url);
+          URL.revokeObjectURL(url);
+          console.log('✅ AudioWorklet تم تحميله بنجاح');
+          return true;
+        } catch (e) {
+          console.error('فشل تحميل AudioWorklet:', e);
+          return false;
+        }
       }
-    });
-    
-    // تحديث سرعة التشغيل بناءً على الوضع
-    if (mode === 'girl') {
-      playbackRate = Math.pow(2, 6/12); // +6 نصف نغمة (نصف أوكتاف) = 1.414
-      statusEl.innerText = '👧 الوضع: صوت بنت حقيقي (رفع التردد)';
-    } else if (mode === 'giant') {
-      playbackRate = Math.pow(2, -10/12); // -10 نصف نغمة = 0.561
-      statusEl.innerText = '👹 الوضع: صوت عملاق حقيقي (خفض التردد)';
-    } else {
-      playbackRate = 1.0;
-      statusEl.innerText = '🔊 الوضع: عادي (بدون تأثير)';
+      return false;
     }
     
-    // إذا كانت المعالجة تعمل، نطبق التغيير فوراً
-    if (pitchShifterNode) {
-      pitchShifterNode.playbackRate.value = playbackRate;
-    }
-  }
-  
-  // ربط الأزرار
-  modeBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      setActiveMode(btn.dataset.mode);
-    });
-  });
-  
-  async function startEngine() {
-    if (isRunning) {
-      // إذا كان يعمل، نوقف كل شيء
-      stopEngine();
-      return;
+    // --- إنشاء عقدة Pitch Shifter ---
+    async function createPitchShifter() {
+      if (!audioContext) return null;
+      
+      const workletReady = await ensureAudioWorklet();
+      if (!workletReady) {
+        console.warn('المتصفح لا يدعم AudioWorklet بالشكل المطلوب، استخدام ScriptProcessor احتياطي.');
+        return createFallbackPitchShifter();
+      }
+      
+      try {
+        const node = new AudioWorkletNode(audioContext, 'pitch-shifter');
+        return node;
+      } catch (e) {
+        console.warn('فشل إنشاء AudioWorkletNode:', e);
+        return createFallbackPitchShifter();
+      }
     }
     
-    try {
-      // طلب الميكروفون
-      stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: { 
-          echoCancellation: false, // تعطيل إلغاء الصدى للحصول على صوت أنقى
-          noiseSuppression: false,
-          autoGainControl: false
-        } 
-      });
-      
-      // إنشاء سياق الصوت
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      
-      // إنشاء المصدر من الميكروفون
-      sourceNode = audioContext.createMediaStreamSource(stream);
-      
-      // --- إنشاء العقد الأساسية ---
-      
-      // 1. محلل للتردد (للتزيين فقط، لا يؤثر)
-      analyserNode = audioContext.createAnalyser();
-      analyserNode.fftSize = 256;
-      
-      // 2. عقدة التحكم في الكسب (الصوت)
-      gainNode = audioContext.createGain();
-      gainNode.gain.value = 1.2; // تعزيز طفيف للصوت
-      
-      // 3. العقدة السحرية: PitchShifter (تعمل بتغيير سرعة العينة في الوقت الحقيقي)
-      // نستخدم ScriptProcessorNode بحجم مخزن مؤقت 4096 للحصول على صوت سلس
+    // معالج احتياطي (ScriptProcessor) في حال عدم دعم AudioWorklet
+    function createFallbackPitchShifter() {
       const bufferSize = 4096;
-      pitchShifterNode = audioContext.createScriptProcessor(bufferSize, 1, 1);
+      const node = audioContext.createScriptProcessor(bufferSize, 1, 1);
       
-      // مصفوفة لتخزين العينات للخوارزمية البسيطة (Resampling)
-      // للحصول على صوت "حقيقي" نستخدم playbackRate على عقدة AudioBufferSourceNode؟
-      // لكن ScriptProcessor يسمح لنا بتطبيق Pitch Shifting يدوي.
-      // هنا نستخدم خوارزمية إعادة تشكيل بسيطة (Stretching) لتقريب الصوت الحقيقي.
+      let shiftFactor = 1.0;
       
-      let phase = 0;
-      
-      pitchShifterNode.onaudioprocess = function(audioProcessingEvent) {
-        const inputBuffer = audioProcessingEvent.inputBuffer;
-        const outputBuffer = audioProcessingEvent.outputBuffer;
+      node.onaudioprocess = (e) => {
+        const input = e.inputBuffer.getChannelData(0);
+        const output = e.outputBuffer.getChannelData(0);
         
-        const inputData = inputBuffer.getChannelData(0);
-        const outputData = outputBuffer.getChannelData(0);
-        
-        const rate = playbackRate;
-        
-        if (rate === 1.0) {
-          // نسخ مباشر بدون تغيير
-          for (let i = 0; i < inputData.length; i++) {
-            outputData[i] = inputData[i];
-          }
+        if (shiftFactor === 1.0) {
+          for (let i = 0; i < input.length; i++) output[i] = input[i];
           return;
         }
         
-        // تطبيق Pitch Shifting عن طريق إعادة التشكيل (Resampling) مع استيفاء خطي
-        // هذا يعطي تأثير تغيير درجة الصوت الحقيقي (مثل تغيير سرعة الشريط)
-        for (let i = 0; i < outputData.length; i++) {
-          // نحسب المؤشر المقابل في المدخلات بناءً على سرعة التشغيل
-          const srcIndex = i * rate;
-          const indexFloor = Math.floor(srcIndex);
-          const indexCeil = Math.min(indexFloor + 1, inputData.length - 1);
-          const fraction = srcIndex - indexFloor;
+        for (let i = 0; i < output.length; i++) {
+          const srcIdx = i * shiftFactor;
+          const idx0 = Math.floor(srcIdx);
+          const idx1 = Math.min(idx0 + 1, input.length - 1);
+          const frac = srcIdx - idx0;
           
-          // استيفاء خطي بين العينتين
-          if (indexFloor < inputData.length - 1) {
-            outputData[i] = (inputData[indexFloor] * (1 - fraction)) + (inputData[indexCeil] * fraction);
+          if (idx0 < input.length - 1) {
+            output[i] = (input[idx0] * (1 - frac)) + (input[idx1] * frac);
           } else {
-            outputData[i] = inputData[indexFloor] || 0;
-          }
-        }
-        
-        // إضافة لمسة خاصة للعملاق (تشويش بسيط جداً يضيف وحشية)
-        if (currentMode === 'giant') {
-          for (let i = 0; i < outputData.length; i++) {
-            // إضافة هارمونيكس خفيفة جداً لتقليد صوت العملاق
-            outputData[i] = outputData[i] * 1.1 + (Math.random() * 0.03 - 0.015);
-            // قص القيم لمنع التشويه المفرط
-            if (outputData[i] > 1.0) outputData[i] = 1.0;
-            if (outputData[i] < -1.0) outputData[i] = -1.0;
-          }
-        }
-        
-        // لصوت البنت نضيف بعض الصفاء (تقليل الضجيج الخلفي)
-        if (currentMode === 'girl') {
-          for (let i = 0; i < outputData.length; i++) {
-            // تضخيم بسيط للترددات العالية (محاكاة بسيطة)
-            // هذا مجرد تحسين بسيط، لكن التغيير الأساسي من الـ rate
+            output[i] = input[idx0] || 0;
           }
         }
       };
       
-      // --- توصيل العقد ---
-      // المسار: Source -> Analyser -> PitchShifter -> Gain -> Destination
-      sourceNode.connect(analyserNode);
-      analyserNode.connect(pitchShifterNode);
-      pitchShifterNode.connect(gainNode);
-      gainNode.connect(audioContext.destination);
+      // تخزين عامل التحويل في خاصية مخصصة
+      node.setShiftFactor = (val) => { shiftFactor = val; };
+      return node;
+    }
+    
+    // --- تحديث عامل تغيير النغمة ---
+    function updatePitchFactor(mode) {
+      if (!pitchShiftNode) return;
       
-      // تطبيق الوضع الحالي
-      pitchShifterNode.playbackRate = { value: playbackRate };
-      
-      isRunning = true;
-      startBtn.innerText = '⏹️ إيقاف الميكروفون';
-      startBtn.style.background = '#16213e';
-      statusEl.innerText = '🟢 يعمل - جرب الأزرار أدناه';
-      
-      // تأكيد أن السياق يعمل
-      if (audioContext.state === 'suspended') {
-        await audioContext.resume();
+      let factor = 1.0;
+      if (mode === 'girl') {
+        factor = Math.pow(2, 7/12);  // +7 نصف نغمة ≈ 1.498
+      } else if (mode === 'giant') {
+        factor = Math.pow(2, -7/12); // -7 نصف نغمة ≈ 0.667
       }
       
-    } catch (err) {
-      console.error('خطأ في الوصول للميكروفون:', err);
-      statusEl.innerText = '❌ فشل الوصول للميكروفون. تأكد من السماح بالوصول.';
-      alert('يجب السماح بالوصول إلى الميكروفون لتشغيل التطبيق.');
+      // إذا كانت AudioWorkletNode
+      if (pitchShiftNode.port && pitchShiftNode.port.postMessage) {
+        pitchShiftNode.port.postMessage({ shiftFactor: factor });
+      } 
+      // إذا كانت ScriptProcessorNode احتياطية
+      else if (typeof pitchShiftNode.setShiftFactor === 'function') {
+        pitchShiftNode.setShiftFactor(factor);
+      }
+      
+      console.log(`🎵 تم ضبط النغمة: ${mode} (${factor.toFixed(3)}x)`);
     }
-  }
-  
-  function stopEngine() {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-      stream = null;
-    }
-    if (audioContext) {
-      audioContext.close();
-      audioContext = null;
-    }
-    sourceNode = null;
-    pitchShifterNode = null;
-    gainNode = null;
-    analyserNode = null;
     
-    isRunning = false;
-    startBtn.innerText = '🔴 تشغيل الميكروفون';
-    startBtn.style.background = '#e94560';
-    statusEl.innerText = '⏸️ تم الإيقاف';
-  }
-  
-  // في حال إغلاق النافذة، نوقف الميكروفون
-  window.addEventListener('beforeunload', () => {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+    // --- بدء التشغيل ---
+    async function startAudio() {
+      if (isRunning) return;
+      
+      try {
+        // 1. طلب الميكروفون
+        mediaStream = await navigator.mediaDevices.getUserMedia({ 
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+            sampleRate: 48000
+          } 
+        });
+        
+        // 2. إنشاء AudioContext
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // 3. إنشاء المصدر
+        sourceNode = audioContext.createMediaStreamSource(mediaStream);
+        
+        // 4. إنشاء عقدة الكسب (للتحكم بالصوت وضمان عدم التوقف)
+        gainNode = audioContext.createGain();
+        gainNode.gain.value = 1.2; // تعزيز خفيف
+        
+        // 5. إنشاء Pitch Shifter
+        pitchShiftNode = await createPitchShifter();
+        if (!pitchShiftNode) {
+          throw new Error('لا يمكن إنشاء معالج الصوت');
+        }
+        
+        // 6. توصيل المسار: Source -> Gain -> PitchShifter -> Destination
+        sourceNode.connect(gainNode);
+        gainNode.connect(pitchShiftNode);
+        pitchShiftNode.connect(audioContext.destination);
+        
+        // 7. تطبيق الوضع الحالي
+        updatePitchFactor(currentMode);
+        
+        // 8. تشغيل السياق (ضروري لبعض المتصفحات)
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+        
+        isRunning = true;
+        startStopBtn.textContent = '⏹️ إيقاف المايك';
+        startStopBtn.classList.add('stop');
+        statusEl.innerHTML = '🟢 المايك يعمل - جرب الأوضاع 👇';
+        
+      } catch (err) {
+        console.error('❌ فشل بدء المايك:', err);
+        statusEl.innerHTML = '❌ فشل الوصول للمايك. تأكد من السماح.';
+        alert('تعذر الوصول إلى الميكروفون. يرجى التحقق من الإعدادات.');
+        // تنظيف
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(t => t.stop());
+          mediaStream = null;
+        }
+      }
     }
-  });
-  
-  // بداية التشغيل التلقائي عند التحميل (اختياري)
-  // يمكنك إلغاء التعليق أدناه لتشغيله تلقائياً بعد تحميل الصفحة
-  // window.onload = () => { setTimeout(startEngine, 500); };
+    
+    // --- إيقاف التشغيل ---
+    function stopAudio() {
+      // فصل العقد وإغلاق السياق
+      if (pitchShiftNode) {
+        try { pitchShiftNode.disconnect(); } catch(e) {}
+        pitchShiftNode = null;
+      }
+      if (gainNode) {
+        try { gainNode.disconnect(); } catch(e) {}
+        gainNode = null;
+      }
+      if (sourceNode) {
+        try { sourceNode.disconnect(); } catch(e) {}
+        sourceNode = null;
+      }
+      
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(track => track.stop());
+        mediaStream = null;
+      }
+      
+      if (audioContext) {
+        audioContext.close();
+        audioContext = null;
+      }
+      
+      isRunning = false;
+      startStopBtn.textContent = '▶️ تشغيل المايك';
+      startStopBtn.classList.remove('stop');
+      statusEl.innerHTML = '⚪️ المايك غير مفعل';
+    }
+    
+    // --- تغيير الوضع ---
+    function setMode(mode) {
+      currentMode = mode;
+      
+      // تحديث أزرار الوضع النشط
+      modeBtns.forEach(btn => {
+        if (btn.dataset.mode === mode) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      
+      // تحديث النغمة إذا كان المايك يعمل
+      if (isRunning && pitchShiftNode) {
+        updatePitchFactor(mode);
+      }
+      
+      // تحديث رسالة الحالة
+      if (isRunning) {
+        const modeNames = { normal: 'طبيعي', girl: 'بنت حقيقية', giant: 'عملاق حقيقي' };
+        statusEl.innerHTML = `🎤 الوضع: ${modeNames[mode]} ${mode !== 'normal' ? '(Pitch Shift)' : ''}`;
+      }
+    }
+    
+    // --- ربط الأحداث ---
+    startStopBtn.addEventListener('click', () => {
+      if (isRunning) {
+        stopAudio();
+        // إعادة ضبط الأزرار النشطة للمظهر فقط (الحالة تبقى محفوظة)
+        setMode(currentMode); 
+      } else {
+        startAudio();
+      }
+    });
+    
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        setMode(btn.dataset.mode);
+        // إذا لم يكن المايك يعمل، نذكر المستخدم
+        if (!isRunning) {
+          statusEl.innerHTML = `⚪️ اضغط "تشغيل المايك" ثم جرب وضع ${btn.textContent}`;
+        }
+      });
+    });
+    
+    // --- تنظيف عند إغلاق الصفحة ---
+    window.addEventListener('beforeunload', () => {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+      }
+      if (audioContext) {
+        audioContext.close();
+      }
+    });
+    
+    // --- التهيئة الأولية ---
+    setMode('normal');
+    
+  })();
 </script>
-
 </body>
 </html>

@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Voice Live</title>
+<title>Voice Pro</title>
 </head>
 
 <body style="background:#111;color:#fff;text-align:center;">
@@ -11,21 +11,30 @@
 
 <button onclick="start()">تشغيل</button>
 <br><br>
+
 <button onclick="mode='girl'">👧 بنت</button>
 <button onclick="mode='giant'">👹 عملاق</button>
 
 <script>
 let mode = "normal";
-let ctx, source, processor;
+let ctx;
 
 async function start(){
-  let stream = await navigator.mediaDevices.getUserMedia({audio:true});
-  ctx = new AudioContext();
+  const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
 
-  source = ctx.createMediaStreamSource(stream);
-  processor = ctx.createScriptProcessor(1024,1,1);
+  const source = ctx.createMediaStreamSource(stream);
 
-  source.connect(processor);
+  const analyser = ctx.createAnalyser();
+  const gain = ctx.createGain();
+
+  source.connect(analyser);
+  analyser.connect(gain);
+  gain.connect(ctx.destination);
+
+  const processor = ctx.createScriptProcessor(1024,1,1);
+
+  analyser.connect(processor);
   processor.connect(ctx.destination);
 
   processor.onaudioprocess = function(e){
@@ -35,11 +44,15 @@ async function start(){
     for(let i=0;i<input.length;i++){
       let sample = input[i];
 
-      if(mode==="girl"){
-        output[i] = sample * 1.2;
-      }else if(mode==="giant"){
-        output[i] = sample * 0.5;
-      }else{
+      if(mode === "girl"){
+        // رفع التردد (تقريب)
+        output[i] = sample * 0.8 + (i>0 ? input[i-1]*0.2 : 0);
+      }
+      else if(mode === "giant"){
+        // خفض التردد (تقريب)
+        output[i] = (sample + (i>1 ? input[i-2] : 0)) * 0.6;
+      }
+      else{
         output[i] = sample;
       }
     }
